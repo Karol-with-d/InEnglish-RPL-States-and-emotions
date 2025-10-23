@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physical States and Emotions Quiz - Lesson 11</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .quiz-section {
+            display: none;
+        }
+
+        .quiz-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .question h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .input-answer {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .input-answer:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .results {
+            text-align: center;
+        }
+
+        .score {
+            font-size: 72px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 30px 0;
+        }
+
+        .results h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .results p {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .summary-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Physical States & Emotions Quiz</h1>
+            <p>Lesson 11 - Level A1.2</p>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="quiz-section active" id="section1">
+            <div class="question">
+                <h3>1. Which word describes how you feel when you need sleep?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'tired')">Tired</div>
+                    <div class="option" onclick="selectOption(this, 'hungry')">Hungry</div>
+                    <div class="option" onclick="selectOption(this, 'angry')">Angry</div>
+                    <div class="option" onclick="selectOption(this, 'surprised')">Surprised</div>
+                </div>
+            </div>
+            <div class="feedback" id="feedback1"></div>
+            <div class="buttons">
+                <button class="btn-primary" onclick="checkAnswer(1, 'tired')" id="checkBtn1">Check Answer</button>
+                <button class="btn-secondary" onclick="nextQuestion(2)" id="nextBtn1" style="display: none;">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="quiz-section" id="section2">
+            <div class="question">
+                <h3>2. Complete the sentence: "I feel happy when I listen __ music."</h3>
+                <input type="text" class="input-answer" id="answer2" placeholder="Type your answer here...">
+            </div>
+            <div class="feedback" id="feedback2"></div>
+            <div class="buttons">
+                <button class="btn-secondary" onclick="previousQuestion(1)">Previous</button>
+                <button class="btn-primary" onclick="checkAnswer(2, 'to')" id="checkBtn2">Check Answer</button>
+                <button class="btn-secondary" onclick="nextQuestion(3)" id="nextBtn2" style="display: none;">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="quiz-section" id="section3">
+            <div class="question">
+                <h3>3. Which emotion describes this situation: "You hear a loud noise suddenly."</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'surprised')">Surprised</div>
+                    <div class="option" onclick="selectOption(this, 'sleepy')">Sleepy</div>
+                    <div class="option" onclick="selectOption(this, 'thirsty')">Thirsty</div>
+                    <div class="option" onclick="selectOption(this, 'relaxed')">Relaxed</div>
+                </div>
+            </div>
+            <div class="feedback" id="feedback3"></div>
+            <div class="buttons">
+                <button class="btn-secondary" onclick="previousQuestion(2)">Previous</button>
+                <button class="btn-primary" onclick="checkAnswer(3, 'surprised')" id="checkBtn3">Check Answer</button>
+                <button class="btn-secondary" onclick="nextQuestion(4)" id="nextBtn3" style="display: none;">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="quiz-section" id="section4">
+            <div class="question">
+                <h3>4. Choose the correct sentence:</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'a')">She's excited about her birthday party.</div>
+                    <div class="option" onclick="selectOption(this, 'b')">She excited about her birthday party.</div>
+                    <div class="option" onclick="selectOption(this, 'c')">She's exciting about her birthday party.</div>
+                    <div class="option" onclick="selectOption(this, 'd')">She excited for her birthday party.</div>
+                </div>
+            </div>
+            <div class="feedback" id="feedback4"></div>
+            <div class="buttons">
+                <button class="btn-secondary" onclick="previousQuestion(3)">Previous</button>
+                <button class="btn-primary" onclick="checkAnswer(4, 'a')" id="checkBtn4">Check Answer</button>
+                <button class="btn-secondary" onclick="nextQuestion(5)" id="nextBtn4" style="display: none;">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="quiz-section" id="section5">
+            <div class="question">
+                <h3>5. Match the feeling: "I need water. I'm ____."</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'thirsty')">Thirsty</div>
+                    <div class="option" onclick="selectOption(this, 'hungry')">Hungry</div>
+                    <div class="option" onclick="selectOption(this, 'sick')">Sick</div>
+                    <div class="option" onclick="selectOption(this, 'upset')">Upset</div>
+                </div>
+            </div>
+            <div class="feedback" id="feedback5"></div>
+            <div class="buttons">
+                <button class="btn-secondary" onclick="previousQuestion(4)">Previous</button>
+                <button class="btn-primary" onclick="checkAnswer(5, 'thirsty')" id="checkBtn5">Check Answer</button>
+                <button class="btn-secondary" onclick="nextQuestion(6)" id="nextBtn5" style="display: none;">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Question 6 -->
+        <div class="quiz-section" id="section6">
+            <div class="question">
+                <h3>6. Which word is NOT a physical state?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'angry')">Angry</div>
+                    <div class="option" onclick="selectOption(this, 'tired')">Tired</div>
+                    <div class="option" onclick="selectOption(this, 'sick')">Sick</div>
+                    <div class="option" onclick="selectOption(this, 'exhausted')">Exhausted</div>
+                </div>
+            </div>
+            <div class="feedback" id="feedback6"></div>
+            <div class="buttons">
+                <button class="btn-secondary" onclick="previousQuestion(5)">Previous</button>
+                <button class="btn-primary" onclick="checkAnswer(6, 'angry')" id="checkBtn6">Check Answer</button>
+                <button class="btn-secondary" onclick="nextQuestion(7)" id="nextBtn6" style="display: none;">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Question 7 -->
+        <div class="quiz-section" id="section7">
+            <div class="question">
+                <h3>7. Complete: "She feels scared. You look sad. Can I help ___?"</h3>
+                <input type="text" class="input-answer" id="answer7" placeholder="Type your answer here...">
+            </div>
+            <div class="feedback" id="feedback7"></div>
+            <div class="buttons">
+                <button class="btn-secondary" onclick="previousQuestion(6)">Previous</button>
+                <button class="btn-primary" onclick="checkAnswer(7, 'you')" id="checkBtn7">Check Answer</button>
+                <button class="btn-secondary" onclick="nextQuestion(8)" id="nextBtn7" style="display: none;">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Question 8 -->
+        <div class="quiz-section" id="section8">
+            <div class="question">
+                <h3>8. Which sentence describes a vacation?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'a')">I'm relaxed when I'm on vacation.</div>
+                    <div class="option" onclick="selectOption(this, 'b')">I'm disappointed when I'm on vacation.</div>
+                    <div class="option" onclick="selectOption(this, 'c')">I'm annoyed when I'm on vacation.</div>
+                    <div class="option" onclick="selectOption(this, 'd')">I'm scared when I'm on vacation.</div>
+                </div>
+            </div>
+            <div class="feedback" id="feedback8"></div>
+            <div class="buttons">
+                <button class="btn-secondary" onclick="previousQuestion(7)">Previous</button>
+                <button class="btn-primary" onclick="checkAnswer(8, 'a')" id="checkBtn8">Check Answer</button>
+                <button class="btn-secondary" onclick="showResults()" id="nextBtn8" style="display: none;">Show Results</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="quiz-section" id="results">
+            <div class="results">
+                <h2>🎉 Quiz Complete!</h2>
+                <div class="score" id="finalScore">0/8</div>
+                <p id="resultMessage"></p>
+                <div class="summary" id="summary"></div>
+                <button class="btn-primary" onclick="restartQuiz()">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let answers = {};
+        let currentQuestion = 1;
+        const totalQuestions = 8;
+
+        function selectOption(element, value) {
+            const options = element.parentElement.children;
+            for (let option of options) {
+                option.classList.remove('selected');
+            }
+            element.classList.add('selected');
+            answers[currentQuestion] = value;
+        }
+
+        function checkAnswer(questionNum, correctAnswer) {
+            const feedback = document.getElementById(`feedback${questionNum}`);
+            const checkBtn = document.getElementById(`checkBtn${questionNum}`);
+            const nextBtn = document.getElementById(`nextBtn${questionNum}`);
+            
+            let userAnswer;
+            
+            if (questionNum === 2 || questionNum === 7) {
+                userAnswer = document.getElementById(`answer${questionNum}`).value.trim().toLowerCase();
+            } else {
+                userAnswer = answers[questionNum];
+            }
+
+            if (!userAnswer) {
+                feedback.className = 'feedback show incorrect';
+                feedback.textContent = '❌ Please select or enter an answer.';
+                return;
+            }
+
+            const isCorrect = userAnswer.toLowerCase() === correctAnswer.toLowerCase();
+            
+            if (isCorrect) {
+                score++;
+                feedback.className = 'feedback show correct';
+                feedback.textContent = '✅ Correct! Well done!';
+                
+                if (questionNum !== 2 && questionNum !== 7) {
+                    const options = document.querySelectorAll(`#section${questionNum} .option`);
+                    options.forEach(option => {
+                        if (option.classList.contains('selected')) {
+                            option.classList.add('correct');
+                        }
+                    });
+                }
+            } else {
+                feedback.className = 'feedback show incorrect';
+                feedback.textContent = `❌ Incorrect. The correct answer is: ${correctAnswer}`;
+                
+                if (questionNum !== 2 && questionNum !== 7) {
+                    const options = document.querySelectorAll(`#section${questionNum} .option`);
+                    options.forEach(option => {
+                        if (option.classList.contains('selected')) {
+                            option.classList.add('incorrect');
+                        }
+                    });
+                }
+            }
+
+            checkBtn.style.display = 'none';
+            nextBtn.style.display = 'inline-block';
+            
+            updateProgress();
+        }
+
+        function nextQuestion(nextNum) {
+            document.getElementById(`section${currentQuestion}`).classList.remove('active');
+            document.getElementById(`section${nextNum}`).classList.add('active');
+            currentQuestion = nextNum;
+        }
+
+        function previousQuestion(prevNum) {
+            document.getElementById(`section${currentQuestion}`).classList.remove('active');
+            document.getElementById(`section${prevNum}`).classList.add('active');
+            currentQuestion = prevNum;
+        }
+
+        function updateProgress() {
+            const progress = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResults() {
+            document.getElementById(`section${currentQuestion}`).classList.remove('active');
+            document.getElementById('results').classList.add('active');
+            
+            const percentage = (score / totalQuestions) * 100;
+            document.getElementById('finalScore').textContent = `${score}/${totalQuestions}`;
+            
+            const resultMessage = document.getElementById('resultMessage');
+            if (percentage >= 80) {
+                resultMessage.textContent = 'Excellent work! Outstanding performance!';
+            } else if (percentage >= 60) {
+                resultMessage.textContent = 'Good job! Keep practicing!';
+            } else {
+                resultMessage.textContent = 'Keep studying! Review the lesson materials.';
+            }
+            
+            updateProgress();
+        }
+
+        function restartQuiz() {
+            score = 0;
+            answers = {};
+            currentQuestion = 1;
+            
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('section1').classList.add('active');
+            
+            for (let i = 1; i <= totalQuestions; i++) {
+                const feedback = document.getElementById(`feedback${i}`);
+                if (feedback) feedback.className = 'feedback';
+                
+                const checkBtn = document.getElementById(`checkBtn${i}`);
+                const nextBtn = document.getElementById(`nextBtn${i}`);
+                if (checkBtn) checkBtn.style.display = 'inline-block';
+                if (nextBtn) nextBtn.style.display = 'none';
+                
+                const options = document.querySelectorAll(`#section${i} .option`);
+                options.forEach(option => {
+                    option.classList.remove('selected', 'correct', 'incorrect');
+                });
+                
+                const input = document.getElementById(`answer${i}`);
+                if (input) input.value = '';
+            }
+            
+            updateProgress();
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>
